@@ -4,6 +4,7 @@ title: "NEWS for the emmeans package"
 
 ## emmeans 2.0.6
   * Bug fix for `"mvt"` adjustment for two-sided equivalence tests (#598)
+  * Bug fix: factor level order was not enforced in `ref_grid()` for predictors with non-syntactic (backticked) names, which gave wrong results when `at` listed levels in a different order, and a spurious "variable is not a factor" warning in some models (e.g., glmmTMB)
   
 
 ## emmeans 2.0.5

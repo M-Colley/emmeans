@@ -92,3 +92,16 @@ test_that("Reference grid handles missing values", {
                  "try-error"), TRUE)
 })
 
+
+test_that("Non-syntactic variable names keep their factor level order", {
+    # level order of the fit (VC, OJ) differs from alphabetical order
+    tg = datasets::ToothGrowth
+    tg$s2 = factor(tg$supp, levels = c("VC", "OJ"))
+    tg[["Cond ID"]] = tg$s2
+    m.bt = lm(len ~ `Cond ID`, data = tg)
+    m.ok = lm(len ~ s2, data = tg)
+    g.bt = summary(ref_grid(m.bt, at = list(`Cond ID` = c("OJ", "VC"))))
+    g.ok = summary(ref_grid(m.ok, at = list(s2 = c("OJ", "VC"))))
+    expect_equal(g.bt$prediction, g.ok$prediction)
+    expect_equal(g.bt$prediction, c(20.66333, 16.96333), tolerance = 1e-6)
+})

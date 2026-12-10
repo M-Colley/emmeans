@@ -674,11 +674,13 @@ ref_grid <- function(object, at, cov.reduce = mean, cov.keep = get_emm_option("c
     ###!! Prevent a warning like in https://stackoverflow.com/questions/68969384/emmeans-warning-in-model-frame-defaultformula-data-data-variable-gr/68990172#68990172
     xl = xlev
     modnm = rownames(attr(trms, "factors"))
-    chk = sapply(modnm, function(mn) mn %in% names(xl))
+    # model.frame() names a plain variable without backticks, e.g., `My var` -> My var
+    modnm.bare = sub("^`(.*)`$", "\\1", modnm)
+    chk = modnm.bare %in% names(xl)
     for(i in which(!chk)) { # replace names in xl - e.g., as.factor(trt) where trt already a factor
         fn = all.vars(reformulate(modnm[i]))
         if (length(fn) == 1)
-            names(xl)[names(xl) == fn] = modnm[i]
+            names(xl)[names(xl) == fn] = modnm.bare[i]
     }
     ###!! If we remove this code, also need to change xl back to xlev in 'basis =' call below
 
